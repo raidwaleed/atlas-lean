@@ -6,6 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The index core of the pages and the instance of `HasSpectralSequence` below are adapted, with
+changes, from
+`library/MathlibExt/HomologicalAlgebra/FilteredCochainSpectralSequence.lean`, whose page-index
+core is adapted from Mathlib. Changes: the stages come from any increasing integer family in a
+preorder, and the instance holds for every spectral object. The notice of that file:
+
+The page-index core is adapted from Mathlib at
+56a005855ea17e0b0958f73ec801ae140b0a1679,
+Mathlib/Algebra/Homology/SpectralObject/HasSpectralSequence.lean.
+Copyright (c) 2026 Joël Riou. All rights reserved.
+Licensed under Apache 2.0. Authors: Joël Riou.
+-/
+
 -- Authors: @toskua
 module
 
