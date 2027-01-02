@@ -3,7 +3,8 @@
 These results relate the directions in which a single-gimbal cluster can generate torque to changes in its momentum and to the error of damped steering.
 
 - [Projection deficit of a CMG cluster](cmg-projection-deficit.md)
-- [Deficit in the squared projection of a rotor](squared-projection-deficit-of-a-rotor.md)
+- [Torque-axis identity for the squared projection deficit of a rotor](squared-projection-deficit-torque-identity.md)
+- [Vanishing criterion for the squared projection deficit of a rotor](squared-projection-deficit-vanishing-criterion.md)
 - [Extremal spin projections of a single-gimbal rotor](extremal-spin-projections.md)
 - [Projection deficit and the torque Jacobian](projection-deficit-and-torque-jacobian.md)
 - [Attainable projection deficits of a CMG cluster](attainable-projection-deficits.md)

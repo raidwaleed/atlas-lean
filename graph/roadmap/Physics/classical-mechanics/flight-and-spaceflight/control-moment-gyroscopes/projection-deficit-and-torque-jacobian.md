@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Deficit in the squared projection of a rotor](squared-projection-deficit-of-a-rotor.md)
+- [Torque-axis identity for the squared projection deficit of a rotor](squared-projection-deficit-torque-identity.md)
 
 ## Expansion
 
