@@ -4,7 +4,7 @@
 
 ## Proof sketch
 
-Membership in PPA follows from the Simmons–Su existence proof via Tucker's lemma, since approximate solutions have polynomial bit complexity. Hardness for (i) reduces from 2D-TUCKER (and a variant with monochromatic sides) by encoding the Tucker labelling in the measures of agents so that the cut positions represent a point of a Möbius-strip-like domain; (ii) refines this to a smooth embedding of a high-dimensional Möbius strip that tolerates inverse-polynomial error. Inverse-polynomial consensus halving is polynomial-time equivalent to two-thief necklace splitting, giving (iii), and (iv) follows by an embedding of discretised consensus-halving instances into point sets.
+Membership in PPA follows from the Simmons–Su existence proof via Tucker's lemma, since approximate solutions have polynomial bit complexity. Hardness for (i) reduces from 2D-TUCKER (and a variant with monochromatic sides) by encoding the Tucker labelling in the measures of agents so that the cut positions represent a point of a Möbius-strip-like domain; (ii) refines this to a smooth embedding of a high-dimensional Möbius strip that tolerates inverse-polynomial error. Inverse-polynomial consensus halving is polynomial-time equivalent to two-thief necklace splitting, giving (iii).
 
 ## Depends on
 

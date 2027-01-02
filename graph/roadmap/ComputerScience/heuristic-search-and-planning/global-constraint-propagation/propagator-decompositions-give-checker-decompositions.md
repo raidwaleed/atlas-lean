@@ -11,7 +11,7 @@ One argument goes as follows:
   sets $p$ false, with clauses that simulate the unit propagation of each clause of $C_P$ on them;
 - unit propagation on these clauses never produces the empty clause and never forces a variable of $\mathbf x$, and it records the literals that unit
   propagation on $C_P$ derives;
-- the output variable is set to false exactly when unit propagation on $C_P$ produces the empty clause.
+- if no clause of $C_P$ is empty, the output variable is set to false exactly when unit propagation on $C_P$ produces the empty clause; an empty clause in $C_P$ is a case of its own.
 
 ## Depends on
 
