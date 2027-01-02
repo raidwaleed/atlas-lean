@@ -3,7 +3,8 @@
 Let $R>0$ be the tube radius, $G>0$ the pressure drop per unit length,
 $\tau_y\ge 0$ the yield stress, and $\mu_p>0$ the plastic viscosity.
 Let the steady axial velocity $u\colon[0,R]\to\mathbb R$ satisfy
-the hypotheses of the [Bingham velocity profile](bingham-velocity-profile.md),
+the hypotheses of the
+[Bingham velocity profile](bingham-velocity-profile-and-plug-radius.md),
 including no slip at the wall and the Bingham law for shear stress
 $\tau(r)=Gr/2$.
 
@@ -31,12 +32,13 @@ stress and the fluid is at rest.
 
 ## Depends on
 
-- [Velocity profile and plug radius of a Bingham fluid in a circular tube](bingham-velocity-profile.md)
+- [Velocity profile and plug radius of a Bingham fluid in a circular tube](bingham-velocity-profile-and-plug-radius.md)
 - [Lebesgue integral of a real function](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Bingham velocity profile](bingham-velocity-profile.md) for the plug and the yielded annulus
+- [Bingham velocity profile](bingham-velocity-profile-and-plug-radius.md)
+  for the plug and the yielded annulus
 - [The interval integral of the product rule](../../../../Analysis/real-functions/integration/integration-of-the-derivative-of-a-product/the-interval-integral-of-the-product-rule.md)
 - [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Mean velocity of Hagen–Poiseuille flow](pipe-mean-velocity-eq.md) for the zero-yield comparison
