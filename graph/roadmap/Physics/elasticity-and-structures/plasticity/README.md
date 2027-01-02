@@ -18,7 +18,8 @@ of the trial deviator. The stress correction is $2\mu$ times the plastic strain 
 A self-adjoint positive definite elastic operator $C$ on this space determines the metric
 for the projection.
 
-- [Compliance inner product on deviatoric stresses](deviatoric-compliance-inner-product.md)
+- [Invertibility and positivity of the deviatoric compliance operator](deviatoric-elastic-operator-invertible.md)
+- [Compliance form on deviatoric stresses is a real inner product](deviatoric-compliance-form-is-inner-product.md)
 - [Associative return in the compliance metric](associative-return-in-the-compliance-metric.md)
 
 ## Scope and caveats

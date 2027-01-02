@@ -28,7 +28,8 @@ $$
 ## Depends on
 
 - [Deviatoric stresses](deviatoric-return-map-in-the-frobenius-metric/deviatoric-stresses.md)
-- [Compliance inner product on deviatoric stresses](deviatoric-compliance-inner-product.md)
+- [Invertibility and positivity of the deviatoric compliance operator](deviatoric-elastic-operator-invertible.md)
+- [Compliance form on deviatoric stresses is a real inner product](deviatoric-compliance-form-is-inner-product.md)
 - [Nearest-point projection onto a convex set](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
 
 ## Proof depends on
